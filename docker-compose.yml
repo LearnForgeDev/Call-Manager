@@ -47,7 +47,7 @@ services:
             - DISABLE_AUDIO_LEVELS
             - DISABLE_COLIBRI_WEBSOCKET_JVB_LOOKUP
             - DISABLE_DEEP_LINKING
-            - DISABLE_GRANT_MODERATOR
+            - DISABLE_GRANT_MODERATOR=1
             - DISABLE_HTTPS
             - DISABLE_KICKOUT
             - DISABLE_LOCAL_RECORDING
@@ -64,7 +64,7 @@ services:
             - ENABLE_ADAPTIVE_MODE
             - ENABLE_AUDIO_PROCESSING
             - ENABLE_AUTOMATIC_GAIN_CONTROL
-            - ENABLE_AUTH
+            - ENABLE_AUTH=1
             - ENABLE_AUTH_DOMAIN
             - ENABLE_BREAKOUT_ROOMS
             - ENABLE_CALENDAR
@@ -72,7 +72,7 @@ services:
             - ENABLE_COLIBRI_WEBSOCKET_UNSAFE_REGEX
             - ENABLE_E2EPING
             - ENABLE_FILE_RECORDING_SHARING
-            - ENABLE_GUESTS
+            - ENABLE_GUESTS=0
             - ENABLE_HSTS
             - ENABLE_HTTP_REDIRECT
             - ENABLE_IPV6
@@ -81,7 +81,7 @@ services:
             - ENABLE_NOISY_MIC_DETECTION
             - ENABLE_OCTO
             - ENABLE_OPUS_RED
-            - ENABLE_PREJOIN_PAGE
+            - ENABLE_PREJOIN_PAGE=0
             - ENABLE_P2P
             - ENABLE_WELCOME_PAGE
             - ENABLE_CLOSE_PAGE
@@ -153,7 +153,7 @@ services:
             - START_VIDEO_MUTED
             - START_WITH_VIDEO_MUTED
             - TOKEN_AUTH_URL
-            - TOOLBAR_BUTTONS
+            - TOOLBAR_BUTTONS=${TOOLBAR_BUTTONS:-microphone,camera,desktop,chat,raisehand,reactions,participants-pane,tileview,whiteboard,hangup}
             - TRANSLATION_LANGUAGES
             - TRANSLATION_LANGUAGES_HEAD
             - TZ
@@ -212,14 +212,20 @@ services:
         volumes:
             - ${CONFIG}/prosody/config:/config:Z
             - ${CONFIG}/prosody/prosody-plugins-custom:/prosody-plugins-custom:Z
+            - type: bind
+              source: ./prosody/mod_learnforge_teacher.lua
+              target: /usr/lib/prosody/modules/mod_learnforge_teacher.lua
+              read_only: true
+              bind:
+                  create_host_path: false
         environment:
-            - AUTH_TYPE
+            - AUTH_TYPE=jwt
             - DISABLE_POLLS
-            - ENABLE_AUTH
+            - ENABLE_AUTH=1
             - ENABLE_AV_MODERATION
             - ENABLE_BREAKOUT_ROOMS
             - ENABLE_END_CONFERENCE
-            - ENABLE_GUESTS
+            - ENABLE_GUESTS=0
             - ENABLE_IPV6
             - ENABLE_LOBBY
             - ENABLE_RECORDING
@@ -249,12 +255,12 @@ services:
             - JIGASI_XMPP_PASSWORD
             - JVB_AUTH_USER
             - JVB_AUTH_PASSWORD
-            - JWT_APP_ID
-            - JWT_APP_SECRET
+            - JWT_APP_ID=${JWT_APP_ID:?Set JWT_APP_ID to match the LearnForge issuer}
+            - JWT_APP_SECRET=${JWT_APP_SECRET:?Set JWT_APP_SECRET to match the LearnForge signing key}
             - JWT_ACCEPTED_ISSUERS
             - JWT_ACCEPTED_AUDIENCES
             - JWT_ASAP_KEYSERVER
-            - JWT_ALLOW_EMPTY
+            - JWT_ALLOW_EMPTY=0
             - JWT_AUTH_TYPE
             - JWT_ENABLE_DOMAIN_VERIFICATION
             - JWT_SIGN_TYPE
@@ -329,7 +335,7 @@ services:
             - VISITORS_XMPP_DOMAIN
             - VISITORS_XMPP_SERVER
             - VISITORS_XMPP_PORT
-            - WAIT_FOR_HOST_DISABLE_AUTO_OWNERS
+            - WAIT_FOR_HOST_DISABLE_AUTO_OWNERS=1
             - XMPP_BREAKOUT_MUC_MODULES
             - XMPP_CONFIGURATION
             - XMPP_DOMAIN
@@ -339,7 +345,7 @@ services:
             - XMPP_INTERNAL_MUC_DOMAIN
             - XMPP_LOBBY_MUC_MODULES
             - XMPP_MODULES
-            - XMPP_MUC_MODULES
+            - XMPP_MUC_MODULES=token_affiliation,learnforge_teacher${XMPP_MUC_MODULES:+,${XMPP_MUC_MODULES}}
             - XMPP_MUC_CONFIGURATION
             - XMPP_INTERNAL_MUC_MODULES
             - XMPP_HIDDEN_DOMAIN
@@ -363,11 +369,11 @@ services:
         labels:
             service: "jitsi-jicofo"
         environment:
-            - AUTH_TYPE
+            - AUTH_TYPE=jwt
             - BRIDGE_AVG_PARTICIPANT_STRESS
             - BRIDGE_STRESS_THRESHOLD
-            - ENABLE_AUTH
-            - ENABLE_AUTO_OWNER
+            - ENABLE_AUTH=1
+            - ENABLE_AUTO_OWNER=0
             - ENABLE_MODERATOR_CHECKS
             - ENABLE_CODEC_VP8
             - ENABLE_CODEC_VP9

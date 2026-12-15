@@ -17,6 +17,20 @@ jobs:
       run: |
         node -v
         npm -v
+    - name: Check classroom admission
+      env:
+        JWT_APP_ID: test
+        JWT_APP_SECRET: unused
+      run: |
+        docker compose --env-file env.example -f docker-compose.yml config --format json | jq -e '
+          .services |
+          .prosody.environment.XMPP_MUC_MODULES == "token_affiliation,learnforge_teacher" and
+          .prosody.environment.JWT_ALLOW_EMPTY == "0" and
+          .jicofo.environment.ENABLE_AUTO_OWNER == "0" and
+          .web.environment.TOOLBAR_BUTTONS == "microphone,camera,desktop,chat,raisehand,reactions,participants-pane,tileview,whiteboard,hangup"'
+        sudo apt-get update -qq
+        sudo apt-get install -y lua5.4
+        lua5.4 tests/teacher_admission.lua
     - name: setup tpl
       run: |
         dpkgArch="$(dpkg --print-architecture)"
