@@ -6,6 +6,46 @@ Our custom infrastructure is pre-configured in the `docker-compose.override.yml`
 
 ---
 
+## LearnForge calls
+
+Call-Manager configures the native Jitsi toolbar through `TOOLBAR_BUTTONS`.
+The default includes microphone, camera, screen sharing, chat, raise hand,
+reactions, participants, tile view, whiteboard and hangup. Jitsi chooses the
+overflow layout. Keep `reactions` enabled for the built-in GIF picker.
+
+The school owner controls GIFs for the whole school. LearnForge stores the
+setting and passes it to Jitsi together with a public GIPHY SDK key when
+enabled. Missing settings or a missing key leave GIFs off. Emoji reactions
+still work. No separate picker is required. The setting controls the embedded
+UI. It does not filter arbitrary chat messages.
+
+The call service requires JWT authentication. Use the same issuer, signing
+key and domain as the LearnForge API. Each production token must name one
+conference and include these claims.
+
+| Participant | `context.user.moderator` | `context.features.screen-sharing` |
+| --- | --- | --- |
+| Teacher or owner | `"true"` | `"true"` |
+| Student | `"false"` | `"false"` until approval, then `"true"` on a fresh token |
+
+Prosody verifies the room token before checking admission. Each new student
+join requires a live teacher or owner session in that room, even with an
+earlier token. Focus, recorder and hibernating sessions never count as a
+teacher. The check covers new joins. It does not expel existing occupants
+or block a resumed XMPP stream. LearnForge handles waiting and re-entry.
+
+Compose mounts the admission module read-only and enables it alongside
+`token_affiliation`. Keep both modules available on the selected Jitsi image.
+If another Compose stack runs these services, carry over the same mount and
+service environment from [docker-compose.yml](docker-compose.yml). Do not
+enable automatic owner grants. Verify both modules loaded before serving calls.
+
+Run `lua5.4 tests/teacher_admission.lua` from the repository root for the
+simulated sessions. In an approved test environment, try the same student
+link before a teacher arrives, during the call, and after the last teacher
+leaves. Only the middle attempt should succeed. Check the school toggle in
+Reactions and reconnect with the approved student token to test sharing.
+
 ## ⚙️ Prerequisites
 Before starting, ensure you have the following installed on your machine:
 * **Docker Desktop:** Ensure it is running. *(Windows Users: Make sure the "Use WSL 2 based engine" option is enabled in Docker settings).*
